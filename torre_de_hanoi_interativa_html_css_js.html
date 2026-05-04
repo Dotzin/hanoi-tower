@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Torre de Hanoi</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: #111;
+    color: #fff;
+  }
+
+  h1 { margin-top: 10px; }
+
+  #controls {
+    margin: 10px;
+  }
+
+  .tower-container {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 40px;
+  }
+
+  .tower {
+    width: 120px;
+    height: 250px;
+    border: 2px solid #888;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    padding: 10px;
+    position: relative;
+  }
+
+  .tower::before {
+    content: "";
+    width: 10px;
+    height: 200px;
+    background: #aaa;
+    position: absolute;
+    bottom: 10px;
+    z-index: 0;
+  }
+
+  .disk {
+    height: 20px;
+    margin: 2px 0;
+    border-radius: 4px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .selected {
+    outline: 3px solid yellow;
+  }
+</style>
+</head>
+<body>
+
+<h1>Torre de Hanoi</h1>
+
+<div id="controls">
+  Altura: <input type="number" id="height" min="3" max="10" value="4">
+  <button onclick="startGame()">Iniciar</button>
+  <p>Use teclas: 1, 2, 3 para selecionar/mover</p>
+</div>
+
+<div class="tower-container">
+  <div class="tower" id="t1"></div>
+  <div class="tower" id="t2"></div>
+  <div class="tower" id="t3"></div>
+</div>
+
+<script>
+let towers = [[], [], []];
+let selected = null;
+let diskCount = 4;
+
+function startGame() {
+  diskCount = parseInt(document.getElementById('height').value);
+  towers = [[], [], []];
+  selected = null;
+
+  for (let i = diskCount; i >= 1; i--) {
+    towers[0].push(i);
+  }
+
+  render();
+}
+
+function render() {
+  for (let i = 0; i < 3; i++) {
+    const el = document.getElementById('t' + (i + 1));
+    el.innerHTML = '';
+
+    towers[i].forEach(d => {
+      const disk = document.createElement('div');
+      disk.className = 'disk';
+      disk.style.width = (d * 20) + 'px';
+      disk.style.background = `hsl(${d * 40}, 70%, 60%)`;
+      el.appendChild(disk);
+    });
+
+    if (selected === i) {
+      el.classList.add('selected');
+    } else {
+      el.classList.remove('selected');
+    }
+  }
+}
+
+function move(to) {
+  if (selected === null) {
+    selected = to;
+  } else {
+    if (selected !== to) {
+      let fromTower = towers[selected];
+      let toTower = towers[to];
+
+      let disk = fromTower[fromTower.length - 1];
+      let target = toTower[toTower.length - 1];
+
+      if (!disk) {
+        selected = null;
+        render();
+        return;
+      }
+
+      if (!target || disk < target) {
+        toTower.push(fromTower.pop());
+      }
+    }
+
+    selected = null;
+  }
+
+  render();
+  checkWin();
+}
+
+function checkWin() {
+  if (towers[2].length === diskCount) {
+    setTimeout(() => alert('Você venceu!'), 100);
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === '1') move(0);
+  if (e.key === '2') move(1);
+  if (e.key === '3') move(2);
+});
+
+startGame();
+</script>
+
+</body>
+</html>
